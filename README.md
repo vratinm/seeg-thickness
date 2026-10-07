@@ -1,7 +1,7 @@
 # seeg-thickness
 
 Cortical thickness at SEEG contacts, for relating structure to interictal spike rate and seizure-onset-zone status in
-temporal lobe epilepsy (honors thesis, Hsieh lab). This repo holds **code and documentation only**. No patient data.
+temporal lobe epilepsy. This repo holds **code and documentation only**. No patient data.
 
 Status: pipeline built and tested on one practice patient (NM27). All NM27 results are sanity checks until shaft
 names, contact numbering and channel mapping are confirmed from the implant and montage sheets.
