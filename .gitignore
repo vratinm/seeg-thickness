@@ -1,0 +1,33 @@
+# Patient data and derived data never go in this repo: they stay on Quest (/projects/p32942).
+*.nii
+*.nii.gz
+*.mgz
+*.mgh
+*.edf
+*.EDF
+*.dcm
+*.mat
+*.fig
+*.csv
+*.tsv
+*.fst
+*.h5
+*.gii
+*.label
+*.annot
+# Generated figures, decks and logs
+*.png
+*.pdf
+*.pptx
+*.xlsx
+*.docx
+*.log
+outputs/
+outputs_*/
+figures/out/
+# Local tooling
+.DS_Store
+__pycache__/
+*.pyc
+.Rhistory
+.RData
