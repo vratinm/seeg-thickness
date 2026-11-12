@@ -31,3 +31,4 @@ __pycache__/
 *.pyc
 .Rhistory
 .RData
+skills/dist/

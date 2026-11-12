@@ -4,10 +4,14 @@
 #   prepare_yael_from_nmh.sh <SUBJ> [--mni] [--force]
 #   prepare_yael_from_nmh.sh <SUBJ> --mni-only     (already localized: add the MNI mapping, touch nothing else)
 #     e.g.  prepare_yael_from_nmh.sh NM29 --mni
+#   Subjects not in the NMH layout (LJDATA/LCH, recon on Quest or elsewhere): point at the recon and CT yourself
+#     RECON_DIR=~/rave_data/raw_dir/LC16/rave-imaging/fs CT_DIR=<CT DICOM series folder> prepare_yael_from_nmh.sh LC16 --mni
+#   or put an already converted CT at ~/rave_data/raw_dir/<SUBJ>/source_NIfTI/<SUBJ>_CT.nii.gz first (it is kept).
 #
 # Settings you can override in the environment (defaults are for the lab Mac setup):
 #   FREESURFER_HOME (/Applications/freesurfer/8.2.0)   FS_LICENSE (~/license.txt)
 #   DCM2NIIX (YAEL's conda dcm2niix)   NMH_ROOT (lab share NMH folder)   CT_DIR (CT DICOM folder)
+#   RECON_DIR (finished recon to use instead of NMH/<SUBJ>/<SUBJ>_RECON)
 #
 # Expects (lab share, mounted in Finder):
 #   NMH/<SUBJ>/<SUBJ>_RECON/                         finished FreeSurfer recon-all
@@ -24,13 +28,15 @@ SUBJ="${1:?usage: prepare_yael_from_nmh.sh <SUBJ> [--mni] [--mni-only] [--force]
 MNI=0; FORCE=0; MNI_ONLY=0
 for a in "$@"; do case "$a" in --mni) MNI=1;; --mni-only) MNI=1; MNI_ONLY=1;; --force) FORCE=1;; *) echo "unknown option $a"; exit 2;; esac; done
 
-NMH="${NMH_ROOT:-/Volumes/fsmresfiles/NeurologicalSurgery/Hsieh_Lab/DATA/NMH}/$SUBJ"
+# the share can mount as /Volumes/fsmresfiles-1 after a reconnect, so find it
+SHARE_NMH=$(ls -d /Volumes/fsmresfiles*/NeurologicalSurgery/Hsieh_Lab/DATA/NMH 2>/dev/null | head -1)
+NMH="${NMH_ROOT:-${SHARE_NMH:-/Volumes/fsmresfiles/NeurologicalSurgery/Hsieh_Lab/DATA/NMH}}/$SUBJ"
 RAW="$HOME/rave_data/raw_dir/$SUBJ"
 export FREESURFER_HOME="${FREESURFER_HOME:-/Applications/freesurfer/8.2.0}"
 export FS_LICENSE="${FS_LICENSE:-$HOME/license.txt}"     # FreeSurfer tools refuse to run without a license file
 [ -f "$FS_LICENSE" ] || { echo "FreeSurfer license not found at $FS_LICENSE (set FS_LICENSE=/path/to/license.txt)"; exit 1; }
 DCM2NIIX="${DCM2NIIX:-$HOME/Library/r-rpymat/miniconda/envs/rpymat-conda-env/bin/dcm2niix}"
-RECON="$NMH/${SUBJ}_RECON"
+RECON="${RECON_DIR:-$NMH/${SUBJ}_RECON}"
 CTDCM="${CT_DIR:-$NMH/IMAGING/$SUBJ post-implant CT bone}"
 LOG="$RAW/PREP_LOG.txt"
 
@@ -45,7 +51,7 @@ y\$map_to_template(template_name = 'mni_icbm152_nlin_asym_09b', use_antspynet = 
 message('YAEL_STEP T1w mapped to MNI152 in ', round(difftime(Sys.time(), t0, units = 'mins'), 1), ' min')" >> "$LOG" 2>&1
   log "   $(grep -E 'YAEL_STEP' "$LOG" | tail -1)"; exit 0
 fi
-[ -d "$NMH" ] || { echo "Lab share not mounted or $NMH missing (connect smb://fsmresfiles.fsm.northwestern.edu/fsmresfiles)"; exit 1; }
+[ -n "${RECON_DIR:-}" ] || [ -d "$NMH" ] || { echo "Lab share not mounted or $NMH missing (connect smb://fsmresfiles.fsm.northwestern.edu/fsmresfiles)"; exit 1; }
 mkdir -p "$RAW/source_NIfTI" "$RAW/rave-imaging"
 log "==== prepare_yael_from_nmh.sh $SUBJ (mni=$MNI force=$FORCE) on $(hostname)"
 

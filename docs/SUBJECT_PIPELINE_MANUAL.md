@@ -58,6 +58,15 @@ In the commands below, `PY` is YAEL's Python (it has nibabel, scipy and matplotl
 alias PY="$HOME/Library/r-rpymat/miniconda/envs/rpymat-conda-env/bin/python -I"
 ```
 
+## Step 0: Subjects without a finished recon, or not in the NMH layout
+
+Older NM subjects (`LJDATA/NMH`), LC subjects (`LJDATA/LCH`) and NM25/NM26 are filed differently, and some have no
+FreeSurfer recon yet. For those, follow the checkpoints in `skills/seeg-pipeline-trainer/SKILL.md`: find the data
+(`find_subject_data.py`), pick and convert the T1 and CT (`dicom_series.py`, `ct_t1_preview.py`), run recon-all on
+Quest (`jobs/recon_all.sbatch`), check the surfaces (`surface_qc.py`), or confirm an existing recon matches the T1
+(`recon_matches_t1.sh`). Then continue here at Step 1, and run Step 2 as
+`RECON_DIR=~/rave_data/raw_dir/<SUBJ>/rave-imaging/fs prepare_yael_from_nmh.sh <SUBJ> --mni`.
+
 ## Step 1: Gather the subject's inputs (Mac, 10 min)
 
 Everything starts from the subject's NMH folder on the lab share, `.../Hsieh_Lab/DATA/NMH/NM29/`:
@@ -235,6 +244,9 @@ Optional: `Rscript ~/seeg_tools/rave_3d_figure.R NM29 <out> <targets.tsv>` (inte
 
 | Script | Runs on | Step |
 | --- | --- | --- |
+| `tools/find_subject_data.py`, `tools/dicom_series.py`, `tools/ct_t1_preview.py` | Mac | 0 |
+| `jobs/recon_all.sbatch` | Quest | 0 |
+| `tools/surface_qc.py`, `tools/recon_matches_t1.sh` | Mac | 0 |
 | `tools/edf_channels.py` | Mac | 1 |
 | `tools/prepare_yael_from_nmh.sh`, `tools/ct_mri_overlay_qc.py` | Mac | 2 |
 | `tools/ct_shaft_check.py`, `tools/validation_frames.py` | Mac | 2, 4, 9 |
