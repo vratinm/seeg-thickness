@@ -8,7 +8,7 @@ and the common-average groups (one per amplifier block, split at the REF channel
 Contacts numbered above that count (e.g. "A63" on a 12-contact shaft) are unused amplifier inputs and are
 ignored. Without a count (--shafts A,B,C) the count is inferred as the run of contact numbers 1, 2, 3, ...
 present in the EDF; inferred counts are marked and must be confirmed against the CT (ct_shaft_check.py).
-Labels may look like "POL A3", "EEG A1-Ref" or "A3".
+Labels may look like "POL A3", "EEG A1-Ref", "A3", "pIns12" or "M Face4" (quote names with spaces: --shafts "A=12,M Face=8").
 """
 import argparse, re, sys
 
@@ -26,6 +26,8 @@ labels = [sh[i * 16:(i + 1) * 16].decode("latin-1").strip() for i in range(ns)]
 nsamp = [int(sh[ns * 216 + i * 8: ns * 216 + (i + 1) * 8]) for i in range(ns)]
 nrec, dur = int(h[236:244]), float(h[244:252])
 core = [re.sub(r"-Ref$", "", re.sub(r"^(POL|EEG)\s+", "", l)) for l in labels]
+# shaft name + contact number: "A3", "pIns12", "SSface1", "M Face4" (letters, may contain spaces/apostrophes)
+LABEL = r"([A-Za-z][A-Za-z' ]*?)\s*(\d+)"
 
 def ranges(nums):
     """[1,2,3,23,24] -> '1-3,23-24' (keeps the given order)"""
@@ -38,13 +40,13 @@ def ranges(nums):
     return ",".join(out)
 
 for s_ in inferred:     # count = contiguous run 1..n of this shaft's contact numbers in the EDF
-    present = {int(m.group(2)) for c in core for m in [re.fullmatch(r"([A-Z]+)(\d+)", c)] if m and m.group(1) == s_}
+    present = {int(m.group(2)) for c in core for m in [re.fullmatch(LABEL, c)] if m and m.group(1) == s_}
     n = 0
     while n + 1 in present: n += 1
     counts[s_] = n
 contact, dups = {}, []  # (shaft, k) -> EDF channel (1-based); duplicated labels
 for i, c in enumerate(core, start=1):
-    m = re.fullmatch(r"([A-Z]+)(\d+)", c)
+    m = re.fullmatch(LABEL, c)
     if m and m.group(1) in counts and 1 <= int(m.group(2)) <= counts[m.group(1)]:
         key = (m.group(1), int(m.group(2)))
         if key in contact: dups.append(f"{c} is at channels {contact[key]} and {i} (the first is used; check which is real)"); continue
@@ -78,7 +80,7 @@ for g in groups:
     shafts = sorted({s for (s, k), c in contact.items() if c in g}, key=lambda s: min(contact[(s, 1)], 10**6))
     print(f"  {ranges(g):40s} shafts {', '.join(shafts)} ({len(g)} contacts)")
 print(f'  for reference.sbatch: "{";".join(ranges(g) for g in groups)}"\n')
-unused = [f"{i}:{c}" for i, c in enumerate(core, start=1) if i not in depth and re.fullmatch(r"[A-Z]+\d+", c) and not c.startswith("REF")]
+unused = [f"{i}:{c}" for i, c in enumerate(core, start=1) if i not in depth and re.fullmatch(LABEL, c) and not c.upper().startswith("REF")]
 if unused: print("Not used as depth contacts (unused inputs, scalp EEG or other): " + " ".join(unused) + "\n")
 if a.out:
     with open(a.out, "w") as f:
