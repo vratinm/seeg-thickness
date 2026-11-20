@@ -17,8 +17,10 @@ for p in (t1p, ctp):
 t1 = nib.load(t1p).get_fdata(); ct = nib.load(ctp).get_fdata()
 lab, n = ndimage.label(ct > 2500)
 sizes = np.bincount(lab.ravel())[1:]
-big = int((sizes >= 100).sum())
-print(f"CT metal clusters >= 100 voxels: {big} " + ("(electrodes present)" if big >= 10 else "(few or none: is this the post-implant CT?)"))
+big = int((sizes >= 100).sum()); vol = float((ct > 2500).sum() * np.prod(nib.load(ctp).header.get_zooms()[:3]))
+# high-resolution CTs show each shaft as one continuous piece, so judge by metal volume, not cluster count
+present = vol > 2000 or big >= 10
+print(f"CT metal: {vol / 1000:.1f} ml in {big} clusters >= 100 voxels " + ("(electrodes likely present: confirm in the image)" if present else "(little metal: is this the post-implant CT?)"))
 fig, ax = plt.subplots(2, 3, figsize=(12, 8), facecolor="black")
 for i in range(3):
     s = [slice(None)] * 3; s[i] = t1.shape[i] // 2

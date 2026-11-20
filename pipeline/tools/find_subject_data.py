@@ -3,6 +3,7 @@
     python3 find_subject_data.py <SUBJ> [--share /Volumes/fsmresfiles/NeurologicalSurgery/Hsieh_Lab]
 
 Subjects are filed in different layouts depending on when they were collected:
+  DATA/Data Drop <SUBJ>/      newest subjects: scans dropped here before filing ("<SUBJ> MRI T1 Ax", "<SUBJ> post-implant CT bone")
   DATA/NMH/<SUBJ>/            newer NM subjects: <SUBJ>_RECON/, IMAGING/ or "<SUBJ> T1 MRI"/"post-implant CT" folders,
                               or Scans/{MR,CT}/ + Recon/
   LJDATA/NMH/<SUBJ>/          older NM subjects: Scans/, Recon/freesurfer/freesurfer, Recon/Recon_<date>/FT_Pipeline
@@ -45,14 +46,14 @@ def recon_info(d):
     ok = "finished without error" in status
     return f"{'FINISHED' if ok else 'NOT FINISHED'} | FreeSurfer {ver or '?'} | surfaces: " + ", ".join(k for k, v in has.items() if v)
 
-roots = [r for r in (os.path.join(share, "DATA", "NMH", S), os.path.join(share, "LJDATA", "NMH", S),
+roots = [r for r in (os.path.join(share, "DATA", "NMH", S), os.path.join(share, "DATA", f"Data Drop {S}"), os.path.join(share, "LJDATA", "NMH", S),
                      os.path.join(share, "LJDATA", "LCH", S), os.path.join(share, "LJDATA", S)) if os.path.isdir(r)]
 if not roots: sys.exit(f"{S}: no folder under DATA/NMH, LJDATA/NMH, LJDATA/LCH or LJDATA in {share}")
 
 for r in roots:
     print(f"\n=== {os.path.relpath(r, share)}")
     # imaging sources
-    mr = g(r, "Scans", "MR") + g(r, "IMAGING", "*T1*") + g(r, "IMAGING", "*MR*") + g(r, f"{S} T1 MRI")
+    mr = g(r, "Scans", "MR") + g(r, "IMAGING", "*T1*") + g(r, "IMAGING", "*MR*") + g(r, f"{S} T1 MRI") + g(r, f"{S} MRI*")
     ct = g(r, "Scans", "CT") + g(r, "Scans", S, "CT") + g(r, "IMAGING", "*CT*") + g(r, f"{S} post-implant CT*")
     nii = g(r, "Scans", "MR", "*.nii*") + g(r, "Recon", "*", "3D_Images", "MR", "*.nii*")
     for lab, lst in (("MRI (DICOM folders)", mr), ("CT (DICOM folders)", ct), ("MRI NIfTI already made", nii)):

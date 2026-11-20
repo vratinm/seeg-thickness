@@ -29,7 +29,7 @@ MNI=0; FORCE=0; MNI_ONLY=0
 for a in "$@"; do case "$a" in --mni) MNI=1;; --mni-only) MNI=1; MNI_ONLY=1;; --force) FORCE=1;; *) echo "unknown option $a"; exit 2;; esac; done
 
 # the share can mount as /Volumes/fsmresfiles-1 after a reconnect, so find it
-SHARE_NMH=$(ls -d /Volumes/fsmresfiles*/NeurologicalSurgery/Hsieh_Lab/DATA/NMH 2>/dev/null | head -1)
+SHARE_NMH=$(ls -d /Volumes/fsmresfiles*/NeurologicalSurgery/Hsieh_Lab/DATA/NMH 2>/dev/null | head -1 || true)   # not mounted is fine when RECON_DIR and the CT are local
 NMH="${NMH_ROOT:-${SHARE_NMH:-/Volumes/fsmresfiles/NeurologicalSurgery/Hsieh_Lab/DATA/NMH}}/$SUBJ"
 RAW="$HOME/rave_data/raw_dir/$SUBJ"
 export FREESURFER_HOME="${FREESURFER_HOME:-/Applications/freesurfer/8.2.0}"
