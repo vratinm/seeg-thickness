@@ -127,6 +127,14 @@ PY ~/seeg_tools/ct_shaft_check.py ~/rave_data/raw_dir/NM29/rave-imaging ~/rave_d
 4. Click **Refresh file list**, then **Load subject**. Confirm the CT overlay sits on the T1.
 5. **Place shaft by shaft**, contact 1 = deepest: in Edit Mode `CT/volume`, click the deepest and the outermost bead, Interpolate, check every contact in the side panels (Slice Mode `snap-to-electrode`), fix stragglers in `refine` mode. **Stage after each shaft**, **Save** at the end. Saving writes `~/rave_data/data_dir/YAEL/NM29/rave/meta/electrodes.csv` and keeps dated backups beside it.
 
+**Faster: pre-place every contact from the CT, then review.** After the plan is entered and the subject loaded once (so `electrodes_unsaved.csv` exists), and with `ct_shafts.tsv` from Step 2, write `shaft_map.tsv` (tab-separated: `shaft`, `contacts`, `ct_shaft`; optional `pattern` such as `3:5:13.1` for 3 groups of 5 with a 13.1 mm gap) naming which CT line is which shaft, then:
+
+```bash
+PY ~/seeg_tools/autoplace_contacts.py ~/rave_data/raw_dir/NM29/rave-imaging ~/rave_data/raw_dir/NM29/ct_check/ct_shafts.tsv ~/rave_data/raw_dir/NM29/shaft_map.tsv ~/rave_data/raw_dir/NM29/autoplace.csv ~/rave_data/data_dir/YAEL/NM29/rave/meta/electrodes_unsaved.csv
+```
+
+Refresh and **Load subject** again: every contact appears placed. Per shaft, click the group, then **Re-compute FreeSurfer labels**; stage, check and save as below. Against hand placements of NM27 to NM32 (934 contacts) it was within 1 mm for 99% of contacts the CT shows (median 0.09 mm). Shafts where the CT is saturated (one solid rod, `method` = `estimated` in `autoplace.csv`) are placed from the tip with standard spacing and can be 1 to 3 mm off: check those first in the validation frames. Naming shafts is not automated. Test it again on any subject with `tools/validate_autoplace.py`.
+
 **Useful YAEL settings** (Volume / Surface / Electrode settings panels): `Voxel Min` ≈ 2500 so each contact is a separate bead (≈ 20000 for extended-range CTs like NM27's); hide the brain surface (`Left Hemisphere` → `hidden` or `mesh clipping x 0.3`); `Slice Mode` → `snap-to-electrode` or `line-of-sight` for oblique shafts. In `refine` mode, double-click a contact to highlight it, then keys **1/2/3** move it +0.1 mm in x/y/z (Shift for −); the `- tkrRAS` readout shows its position; `Auto-Adjust Highlighted` pulls it to the nearest CT peak.
 
 **Telling shafts apart.** Match each CT trail to the plan by entry point, target, contact count and the OR photo of the labelled bolts. Same-count shafts are easy to swap (NM28's C and D): decide by target position and the per-shaft planning screenshots in the EPMC slides.
@@ -250,6 +258,7 @@ Optional: `Rscript ~/seeg_tools/rave_3d_figure.R NM29 <out> <targets.tsv>` (inte
 | `tools/edf_channels.py` | Mac | 1 |
 | `tools/prepare_yael_from_nmh.sh`, `tools/ct_mri_overlay_qc.py` | Mac | 2 |
 | `tools/ct_shaft_check.py`, `tools/validation_frames.py` | Mac | 2, 4, 9 |
+| `tools/autoplace_contacts.py`, `tools/validate_autoplace.py` | Mac | 3 (optional) |
 | `jobs/convert_edf.sbatch` (+ `convert_edf_to_rave.m`, `edf_record_gaps.py`, `check_labels.py`) | Quest | 6 |
 | `jobs/preprocess.sbatch` (+ `rave_preprocess.R`) | Quest | 6 |
 | `jobs/reference.sbatch` (+ `rave_reference.R`) | Quest | 7 |
